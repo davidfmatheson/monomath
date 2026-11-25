@@ -31,7 +31,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Home', fragment: 'home' },
   { label: 'About', fragment: 'about' },
   { label: 'Activism', fragment: 'activism' },
-  { label: 'Medical-Legal Partnership', fragment: 'medical-legal-partnership' },
+  { label: 'MLP', fragment: 'medical-legal-partnership' },
   { label: 'Leveraging AI', fragment: 'leveraging-ai' },
   { label: 'Contact', fragment: 'contact' },
 ];
