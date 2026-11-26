@@ -59,7 +59,7 @@ test.describe('home page', () => {
   test('main navigation scrolls to and focuses the section', async ({ page }) => {
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Medical-Legal Partnership' })
+      .getByRole('link', { name: 'MLP' })
       .click();
     await expect(page).toHaveURL(/#medical-legal-partnership$/);
     await expect(page.locator('#medical-legal-partnership')).toBeFocused();
