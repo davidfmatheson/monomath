@@ -4,9 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Workspace
 
-This is an Nx monorepo (Nx 23) with no `libs/` content yet — all code lives under `apps/`. There are three logical projects, each with a paired `-e2e` project:
+This is an Nx monorepo (Nx 23) with no `libs/` content yet — all code lives under `apps/`. There are four logical projects, each with a paired `-e2e` project:
 
-- **`micah-site`** — the real, actively developed application. An Angular 21 app (standalone components, Angular Material + CoreUI) that is Micah's personal site, with `home`, `videos`, and `pictures` routes (`apps/micah-site/src/app/app.routes.ts`). This is the only app deployed by CI (synced to the `micahmatheson.com` S3 bucket on push to `main`).
+- **`micah-site`** — the real, actively developed application. An Angular 21 app (standalone components, Angular Material + CoreUI) that is Micah's personal site, with `home`, `videos`, and `pictures` routes (`apps/micah-site/src/app/app.routes.ts`). Deployed by CI (synced to the `micahmatheson.com` S3 bucket on push to `main`).
+- **`jeannine-site`** — an Angular 22 site for Jeannine Casselman, a Boston public interest attorney. Standalone components, Tailwind CSS v4 (theme tokens in `src/styles.css`, PostCSS via `.postcssrc.json`), and FontAwesome icons. Editable copy and contact details live in `src/app/content/`; the intake form's `IntakeService` is a stub with no backend. Serves on port 4400. Its e2e suite runs axe-core accessibility scans. On pushes to `main` where it's affected, CI publishes it via `nx publish jeannine-site-infra`.
+- **`jeannine-site-infra`** — AWS CDK app for jeannine-site hosting (private S3 bucket + CloudFront with OAC, ACM cert, Route 53 apex/`www` aliases, security headers/CSP), deployed to us-east-1. Targets: `synth`, `diff`, `deploy` (run `cdk` in the project dir), and `publish` (builds jeannine-site, syncs it to the bucket with cache headers, invalidates CloudFront). The stack also defines the `jeannine-site-github-deploy` role that CI assumes through GitHub OIDC (publish-only permissions); infrastructure changes are still deployed manually with `nx deploy jeannine-site-infra`. If the site adds an external origin (e.g. an intake API), update the CSP in `src/lib/jeannine-site-stack.ts`.
 - **`plaid-sample`** — an Angular app scaffold, currently unmodified Nx boilerplate (`nx-welcome.component.ts`). Despite the name, no Plaid SDK is wired in yet.
 - **`plaid-sample-api`** — a NestJS API scaffold, currently unmodified Nx/Nest boilerplate (`AppController`/`AppService` returning `{ message: 'Hello API' }`).
 
@@ -40,7 +42,11 @@ nx e2e <project>-e2e           # e.g. nx e2e micah-site-e2e
 nx affected -t lint test build --parallel=3
 ```
 
-CI (`.github/workflows/ci.yml`) runs exactly `nx affected -t lint test build --parallel=3` against `origin/main`, then on pushes to `main` tags a version and deploys `dist/apps/micah-site/browser` to S3. There is no build-artifact deploy step for `plaid-sample`/`plaid-sample-api`.
+CI (`.github/workflows/ci.yml`) runs exactly `nx affected -t lint test build --parallel=3` against `origin/main`, then on pushes to `main` tags a version and deploys `dist/apps/micah-site/browser` to S3 (with access-key secrets) and, if `jeannine-site` is affected, publishes it using the OIDC role. There is no build-artifact deploy step for `plaid-sample`/`plaid-sample-api`.
+
+## Commits
+
+Commit messages must follow Conventional Commits (`@commitlint/config-conventional`, configured in `commitlint.config.mjs`). A lefthook `commit-msg` hook (`lefthook.yml`) runs commitlint and rejects non-conforming messages. `npm run commit` opens the commitizen prompt, which reads the same rules. Hooks are installed by lefthook's npm postinstall (or `npx lefthook install`).
 
 ## Architecture notes
 

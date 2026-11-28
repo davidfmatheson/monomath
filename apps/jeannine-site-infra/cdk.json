@@ -1,0 +1,16 @@
+{
+  "app": "SWC_NODE_PROJECT=tsconfig.app.json node -r @swc-node/register src/main.ts",
+  "output": "../../dist/apps/jeannine-site-infra/cdk.out",
+  "watch": {
+    "include": [
+      "src/**/*.ts"
+    ],
+    "exclude": [
+      "src/**/*.spec.ts"
+    ]
+  },
+  "context": {
+    "domainName": "jeanninecasselman.com",
+    "githubRepository": "davidfmatheson/monomath"
+  }
+}

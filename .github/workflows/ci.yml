@@ -7,6 +7,13 @@ on:
     branches:
       - main
 
+# Listing permissions drops every scope not named here. `contents: write`
+# lets the tag step push; `id-token: write` lets jobs request the OIDC token
+# used to assume the jeannine-site deploy role.
+permissions:
+  contents: write
+  id-token: write
+
 jobs:
   main-job:
     runs-on: ubuntu-latest
@@ -55,7 +62,7 @@ jobs:
         run: npx playwright install --with-deps
       # Plain `e2e` rather than the atomized `e2e-ci`, which requires Nx Cloud.
       # Each app's web server needs its own port (micah-site 4200, plaid-sample
-      # 4300): Nx starts continuous serve tasks regardless of --parallel, and
+      # 4300, jeannine-site 4400): Nx starts continuous serve tasks regardless of --parallel, and
       # reuseExistingServer would otherwise let one app's tests hit the other.
       # plaid-sample-api-e2e is excluded: nothing starts the API for it yet.
       - run: npx nx affected -t e2e --parallel=1 --exclude=plaid-sample-api-e2e
@@ -77,3 +84,21 @@ jobs:
       - name: Deploy static site to S3 bucket
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: aws s3 sync ./dist/apps/micah-site/browser s3://micahmatheson.com --delete
+      - name: Check whether jeannine-site changed
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        id: jeannine_site
+        run: |
+          if npx nx show projects --affected --json | jq -e 'index("jeannine-site")' > /dev/null; then
+            echo "affected=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Uses a role assumed through GitHub OIDC (defined in jeannine-site-infra),
+      # which can only sync the site bucket and invalidate its distribution.
+      - name: Configure AWS credentials for jeannine-site
+        if: ${{ steps.jeannine_site.outputs.affected == 'true' }}
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::677152180104:role/jeannine-site-github-deploy
+          aws-region: us-east-1
+      - name: Publish jeannine-site
+        if: ${{ steps.jeannine_site.outputs.affected == 'true' }}
+        run: npx nx publish jeannine-site-infra
