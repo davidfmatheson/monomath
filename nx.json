@@ -119,6 +119,7 @@
       },
       "include": [
         "apps/jeannine-site/**/*",
+        "apps/jeannine-site-infra/**/*",
         "apps/micah-site/**/*",
         "apps/plaid-sample/**/*",
         "apps/plaid-sample-api/**/*"

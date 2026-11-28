@@ -1,0 +1,37 @@
+{
+  "name": "jeannine-site-infra",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/jeannine-site-infra/src",
+  "tags": [],
+  "targets": {
+    "synth": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "cdk synth"
+      }
+    },
+    "diff": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "cdk diff"
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "cdk deploy"
+      }
+    },
+    "publish": {
+      "executor": "nx:run-commands",
+      "dependsOn": [{ "projects": ["jeannine-site"], "target": "build" }],
+      "options": {
+        "command": "bash apps/jeannine-site-infra/scripts/publish.sh dist/apps/jeannine-site/browser"
+      }
+    }
+  }
+}
