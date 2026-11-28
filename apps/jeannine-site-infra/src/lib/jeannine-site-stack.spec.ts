@@ -1,22 +1,18 @@
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import * as route53 from 'aws-cdk-lib/aws-route53';
-import { Stack } from 'aws-cdk-lib';
 import { JeannineSiteStack } from './jeannine-site-stack';
 
 function synth(): Template {
-  const app = new App();
-  const zoneStack = new Stack(app, 'Zone', {
-    env: { account: '123456789012', region: 'us-east-1' },
+  // Pre-seed the hosted-zone lookup so synthesis needs no AWS credentials.
+  const app = new App({
+    context: {
+      'hosted-zone:account=123456789012:domainName=example.com:region=us-east-1':
+        { Id: '/hostedzone/Z123', Name: 'example.com.' },
+    },
   });
-  const hostedZone = route53.HostedZone.fromHostedZoneAttributes(
-    zoneStack,
-    'Zone',
-    { hostedZoneId: 'Z123', zoneName: 'example.com' },
-  );
   const stack = new JeannineSiteStack(app, 'Site', {
     domainName: 'example.com',
-    hostedZone,
+    githubRepository: 'owner/repo',
     env: { account: '123456789012', region: 'us-east-1' },
   });
   return Template.fromStack(stack);
@@ -89,5 +85,40 @@ describe('JeannineSiteStack', () => {
         });
       }
     }
+  });
+
+  it('lets only the repo main branch assume the deploy role via OIDC', () => {
+    template.resourceCountIs('AWS::IAM::OIDCProvider', 1);
+    template.hasResourceProperties('AWS::IAM::Role', {
+      RoleName: 'jeannine-site-github-deploy',
+      AssumeRolePolicyDocument: Match.objectLike({
+        Statement: [
+          Match.objectLike({
+            Action: 'sts:AssumeRoleWithWebIdentity',
+            Condition: {
+              StringEquals: {
+                'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+                'token.actions.githubusercontent.com:sub':
+                  'repo:owner/repo:ref:refs/heads/main',
+              },
+            },
+          }),
+        ],
+      }),
+    });
+  });
+
+  it('limits the deploy role to publishing', () => {
+    const policies = template.findResources('AWS::IAM::Policy', {
+      Properties: {
+        Roles: [{ Ref: Match.stringLikeRegexp('GithubDeployRole') }],
+      },
+    });
+    const actions = Object.values(policies)
+      .flatMap((p) => p.Properties.PolicyDocument.Statement)
+      .flatMap((st: { Action: string | string[] }) => [st.Action].flat());
+    expect(actions).toContain('cloudfront:CreateInvalidation');
+    expect(actions).toContain('cloudformation:DescribeStacks');
+    expect(actions.some((a) => a.startsWith('iam:'))).toBe(false);
   });
 });

@@ -10,6 +10,7 @@ if (!domainName) {
 
 new JeannineSiteStack(app, 'JeannineSite', {
   domainName,
+  githubRepository: app.node.tryGetContext('githubRepository'),
   // CloudFront requires its ACM certificate in us-east-1, so the whole stack
   // lives there. The account comes from whatever credentials run `cdk`.
   env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'us-east-1' },

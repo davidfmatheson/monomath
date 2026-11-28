@@ -10,6 +10,7 @@
     ]
   },
   "context": {
-    "domainName": "jeanninecasselman.com"
+    "domainName": "jeanninecasselman.com",
+    "githubRepository": "davidfmatheson/monomath"
   }
 }

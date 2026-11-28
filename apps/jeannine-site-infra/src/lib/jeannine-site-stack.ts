@@ -1,6 +1,7 @@
 import { CfnOutput, Duration, RemovalPolicy, Stack, StackProps } from 'aws-cdk-lib';
 import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as route53 from 'aws-cdk-lib/aws-route53';
 import * as targets from 'aws-cdk-lib/aws-route53-targets';
@@ -15,7 +16,15 @@ export interface JeannineSiteStackProps extends StackProps {
    * which requires the stack to have an explicit account and region.
    */
   readonly hostedZone?: route53.IHostedZone;
+  /**
+   * GitHub repository (`owner/name`) whose `main` branch may publish the site
+   * through GitHub Actions OIDC. Omit to skip creating the deploy role.
+   */
+  readonly githubRepository?: string;
 }
+
+/** Fixed so the workflow can reference the role ARN without a lookup. */
+export const GITHUB_DEPLOY_ROLE_NAME = 'jeannine-site-github-deploy';
 
 /**
  * Static hosting for jeannine-site: a private S3 bucket served through
@@ -181,6 +190,10 @@ function handler(event) {
       });
     }
 
+    if (props.githubRepository) {
+      this.addGithubDeployRole(props.githubRepository);
+    }
+
     new CfnOutput(this, 'BucketName', { value: this.bucket.bucketName });
     new CfnOutput(this, 'DistributionId', {
       value: this.distribution.distributionId,
@@ -188,6 +201,45 @@ function handler(event) {
     new CfnOutput(this, 'DistributionDomainName', {
       value: this.distribution.distributionDomainName,
     });
+  }
+
+  /**
+   * A role GitHub Actions can assume (no long-lived keys) that can only do
+   * what `scripts/publish.sh` needs: read this stack's outputs, sync the
+   * bucket, and invalidate the distribution.
+   */
+  private addGithubDeployRole(repository: string): void {
+    // An account can hold only one provider per issuer URL. If another stack
+    // ever needs GitHub OIDC, import this one by ARN instead of creating a
+    // second; it is retained so deleting this stack can't break that stack.
+    const provider = new iam.OidcProviderNative(this, 'GithubOidcProvider', {
+      url: 'https://token.actions.githubusercontent.com',
+      clientIds: ['sts.amazonaws.com'],
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+
+    const role = new iam.Role(this, 'GithubDeployRole', {
+      roleName: GITHUB_DEPLOY_ROLE_NAME,
+      description: `GitHub Actions (${repository}@main) publishes jeannine-site`,
+      maxSessionDuration: Duration.hours(1),
+      assumedBy: new iam.WebIdentityPrincipal(provider.oidcProviderArn, {
+        StringEquals: {
+          'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+          'token.actions.githubusercontent.com:sub': `repo:${repository}:ref:refs/heads/main`,
+        },
+      }),
+    });
+
+    this.bucket.grantReadWrite(role);
+    this.distribution.grantCreateInvalidation(role);
+    role.addToPolicy(
+      new iam.PolicyStatement({
+        actions: ['cloudformation:DescribeStacks'],
+        resources: [this.stackId],
+      }),
+    );
+
+    new CfnOutput(this, 'GithubDeployRoleArn', { value: role.roleArn });
   }
 }
 
