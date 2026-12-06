@@ -1,0 +1,72 @@
+[tool.coverage.run]
+branch = true
+source = [ "most_classified_city_by_region" ]
+
+[tool.coverage.report]
+exclude_lines = ['if TYPE_CHECKING:']
+show_missing = true
+
+[tool.pytest.ini_options]
+addopts = """
+ --cov
+ --cov-report html:'../../coverage/apps/most-classified-city-by-region/html'
+ --cov-report xml:'../../coverage/apps/most-classified-city-by-region/coverage.xml'
+ --html='../../reports/apps/most-classified-city-by-region/unittests/html/index.html'
+ --junitxml='../../reports/apps/most-classified-city-by-region/unittests/junit.xml'
+"""
+
+[project]
+name = "most-classified-city-by-region"
+version = "1.0.0"
+description = "Finds the most-classified city in each region"
+requires-python = ">=3.13,<4"
+readme = 'README.md'
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ruff>=0.8.2",
+  "pytest>=8.3.4",
+  "pytest-sugar>=1.0.0",
+  "pytest-cov>=6.0.0",
+  "pytest-html>=4.1.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+exclude = [
+  ".ruff_cache",
+  ".svn",
+  ".tox",
+  ".venv",
+  "dist",
+]
+
+line-length = 88
+indent-width = 4
+
+[tool.ruff.lint]
+select = [
+  # pycodestyle
+  "E",
+  # Pyflakes
+  "F",
+  # pyupgrade
+  "UP",
+  # flake8-bugbear
+  "B",
+  # flake8-simplify
+  "SIM",
+  # isort
+  "I",
+]
+ignore = []
+
+fixable = ["ALL"]
+unfixable = []

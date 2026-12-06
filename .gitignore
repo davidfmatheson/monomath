@@ -46,3 +46,11 @@ Thumbs.db
 .nx/polygraph
 .nx/self-healing
 .nx/migrate-runs
+# Python / uv
+.venv
+__pycache__/
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage
+/reports
