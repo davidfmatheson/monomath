@@ -35,7 +35,7 @@ jobs:
       - run: npm ci
       # uv runs the Python projects' lint/test/build (via @nxlv/python). It
       # installs the Python version pinned in each project's .python-version.
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: 'apps/**/uv.lock'
