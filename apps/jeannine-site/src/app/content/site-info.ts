@@ -44,6 +44,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
  * TODO(content): replace the placeholder id with Jeannine's playlist.
  */
 export const SPOTIFY_PLAYLIST = {
-  id: '37i9dQZF1DXcBWIGoYBM5M',
+  id: '6dGtGFsZzRGem5neW54So0',
   title: 'A playlist from Jeannine',
 } as const;
