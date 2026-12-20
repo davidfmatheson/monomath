@@ -74,15 +74,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFAULT_BUMP: patch
           TAG_PREFIX: v
-      - name: Configure AWS Credentials
+      # micah-site is only built when it is affected, so there may be nothing
+      # to deploy.
+      - name: Check whether micah-site was built
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        id: micah_site
+        run: |
+          if [ -d ./dist/apps/micah-site ]; then
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "micah-site was not built (not affected); skipping its deploy"
+          fi
+      - name: Configure AWS Credentials
+        if: ${{ steps.micah_site.outputs.built == 'true' }}
         uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
       - name: Deploy static site to S3 bucket
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ steps.micah_site.outputs.built == 'true' }}
         run: aws s3 sync ./dist/apps/micah-site/browser s3://micahmatheson.com --delete
       - name: Check whether jeannine-site changed
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
