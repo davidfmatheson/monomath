@@ -16,6 +16,8 @@ async function expectNoA11yViolations(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    // Third-party embed: its contents aren't ours to fix and need the network.
+    .exclude('iframe[src^="https://open.spotify.com/"]')
     .analyze();
   expect(results.violations).toEqual([]);
 }

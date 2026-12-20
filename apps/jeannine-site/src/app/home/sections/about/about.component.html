@@ -41,6 +41,17 @@
           </li>
         }
       </ul>
+
+      <div class="mt-10">
+        <h3 class="text-lg font-semibold">{{ playlist.title }}</h3>
+        <iframe
+          class="mt-4 h-[352px] w-full rounded-xl border-0"
+          [src]="playlistEmbedUrl"
+          [title]="'Spotify playlist: ' + playlist.title"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        ></iframe>
+      </div>
     </div>
   </div>
 </section>
