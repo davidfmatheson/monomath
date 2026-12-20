@@ -45,5 +45,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
  */
 export const SPOTIFY_PLAYLIST = {
   id: '6dGtGFsZzRGem5neW54So0',
-  title: 'A playlist from Jeannine',
+  title: 'What Jeannine listens to while fighting for you',
 } as const;
