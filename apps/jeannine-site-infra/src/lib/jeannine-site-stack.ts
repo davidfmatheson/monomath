@@ -254,6 +254,7 @@ function handler(event) {
  *   component styles as `<style>` tags at runtime.
  * - Google Fonts serves the CSS from fonts.googleapis.com and the font files
  *   from fonts.gstatic.com.
+ * - `frame-src` allows the Spotify playlist embed in the About section.
  * - `connect-src` will need the intake API's origin once it exists.
  */
 function contentSecurityPolicy(): string {
@@ -264,6 +265,7 @@ function contentSecurityPolicy(): string {
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data:",
     "connect-src 'self'",
+    'frame-src https://open.spotify.com',
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

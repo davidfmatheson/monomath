@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faGavel,
@@ -6,6 +7,7 @@ import {
   faPeopleGroup,
   faPeopleRoof,
 } from '@fortawesome/free-solid-svg-icons';
+import { SPOTIFY_PLAYLIST } from '../../../content/site-info';
 import { ImagePlaceholderComponent } from '../../../shared/image-placeholder.component';
 
 @Component({
@@ -16,6 +18,14 @@ import { ImagePlaceholderComponent } from '../../../shared/image-placeholder.com
 })
 export class AboutComponent {
   protected readonly icons = { faPeopleGroup };
+
+  protected readonly playlist = SPOTIFY_PLAYLIST;
+
+  // Angular only binds an iframe src it is told is trusted. The URL is built
+  // from a fixed Spotify origin and a URL-encoded id from our own content file.
+  protected readonly playlistEmbedUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
+    `https://open.spotify.com/embed/playlist/${encodeURIComponent(SPOTIFY_PLAYLIST.id)}`,
+  );
 
   // TODO(content): placeholder copy; confirm details with Jeannine.
   protected readonly pillars = [

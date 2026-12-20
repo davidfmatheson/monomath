@@ -35,3 +35,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Leveraging AI', fragment: 'leveraging-ai' },
   { label: 'Contact', fragment: 'contact' },
 ];
+
+/**
+ * Spotify playlist embedded in the About section. The id is the part of the
+ * playlist's share link after `/playlist/`
+ * (https://open.spotify.com/playlist/<id>?si=...).
+ *
+ * TODO(content): replace the placeholder id with Jeannine's playlist.
+ */
+export const SPOTIFY_PLAYLIST = {
+  id: '6dGtGFsZzRGem5neW54So0',
+  title: 'A playlist from Jeannine',
+} as const;
