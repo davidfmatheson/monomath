@@ -12,6 +12,7 @@ import { Router, RouterOutlet, Scroll } from '@angular/router';
 import { filter, skip } from 'rxjs';
 import { FooterComponent } from './layout/footer/footer.component';
 import { HeaderComponent } from './layout/header/header.component';
+import { SITE_UNDER_CONSTRUCTION } from './site-status';
 
 @Component({
   selector: 'app-root',
@@ -20,6 +21,7 @@ import { HeaderComponent } from './layout/header/header.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
+  protected readonly underConstruction = inject(SITE_UNDER_CONSTRUCTION);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {

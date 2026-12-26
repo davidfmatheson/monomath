@@ -1,6 +1,7 @@
 import { Route } from '@angular/router';
+import { UNDER_CONSTRUCTION } from './site-status';
 
-export const appRoutes: Route[] = [
+const siteRoutes: Route[] = [
   {
     path: '',
     pathMatch: 'full',
@@ -24,3 +25,19 @@ export const appRoutes: Route[] = [
       ),
   },
 ];
+
+/** Every URL shows the placeholder page while the site is under construction. */
+const underConstructionRoutes: Route[] = [
+  {
+    path: '**',
+    title: 'Jeannine Casselman | Under construction',
+    loadComponent: () =>
+      import('./under-construction/under-construction.page').then(
+        (m) => m.UnderConstructionPageComponent,
+      ),
+  },
+];
+
+export const appRoutes: Route[] = UNDER_CONSTRUCTION
+  ? underConstructionRoutes
+  : siteRoutes;

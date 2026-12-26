@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { isUnderConstruction } from './site-mode';
+
+// These cover the full site, which is hidden while it is under construction.
+test.beforeEach(async ({ page }) => {
+  test.skip(await isUnderConstruction(page), 'The site is under construction');
+});
 
 async function expectNoA11yViolations(page: Page) {
   // Playwright's Firefox build intermittently crashes ("Page crashed") while
