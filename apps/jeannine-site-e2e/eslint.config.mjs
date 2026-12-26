@@ -12,6 +12,9 @@ export default [
         'warn',
         { assertFunctionNames: ['expectNoA11yViolations'] },
       ],
+      // Specs skip themselves when the site's mode (live or under
+      // construction) isn't the one they cover.
+      'playwright/no-skipped-test': ['warn', { allowConditional: true }],
     },
   },
 ];
